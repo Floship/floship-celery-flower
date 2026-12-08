@@ -8,15 +8,19 @@ jobs:
     machine:
       image: ubuntu-2204:current
     environment:
+      PYENV_VERSION: "3.9.5"
       PIPENV_VENV_IN_PROJECT: "1"
       PIPENV_IGNORE_VIRTUALENVS: "1"
       PIPENV_DONT_LOAD_ENV: "1"
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - checkout
-      - setup-python:
-          with:
-            python-version-file: Pipfile
+      - run:
+          name: Build Python 3.9.5 with pyenv
+          command: |
+            pyenv install --skip-existing "$PYENV_VERSION"
+            pyenv rehash
+            python -c 'import ssl, sys; assert sys.version_info[:3] == (3, 9, 5), sys.version; print(sys.version); print(ssl.OPENSSL_VERSION)'
       - run:
           name: Install Pipenv
           command: python -m pip install pipenv==2024.4.1
