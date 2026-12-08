@@ -1,0 +1,37 @@
+version: 2.1
+
+functions:
+  setup-python: github.com/circleci-functions/setup-python@v0.5.0
+
+jobs:
+  build:
+    machine:
+      image: ubuntu-2204:current
+    environment:
+      PIPENV_VENV_IN_PROJECT: "1"
+      PIPENV_IGNORE_VIRTUALENVS: "1"
+      PIPENV_DONT_LOAD_ENV: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - checkout
+      - setup-python:
+          with:
+            python-version-file: Pipfile
+      - run:
+          name: Install Pipenv
+          command: python -m pip install pipenv==2024.4.1
+      - setup-python/install-packages:
+          with:
+            package-manager: pipenv
+            args: --deploy
+      - run:
+          name: Verify lock, dependencies, and production command
+          command: |
+            pipenv verify
+            pipenv run python -m pip check
+            pipenv run python -m unittest discover -s tests -v
+
+workflows:
+  build-and-test:
+    jobs:
+      - build
